@@ -1,6 +1,6 @@
 # sniffInvaders
 
-[**Play in your browser**](https://sniffinvaders.davemandave.chatgpt.site) · [Sony TV controls](android-release/INSTALL.md) · [Build for Android TV](android/BUILD.md)
+[**Play in your browser**](https://sniffinvaders.davemandave.chatgpt.site) · [**Download Android TV APK (v1.2.1)**](https://github.com/daveManDaveDude/sniffInvaders/releases/download/v1.2.1/sniffInvaders-TV.apk) · [TV installation and controls](android-release/INSTALL.md) · [Build from source](android/BUILD.md)
 
 Hold the line as the aliens march towards your fighter. Their four-beat rhythm speeds up as you thin out the formation. Shoot the gold courier for 150 points and a repair to your most damaged shield.
 
@@ -9,6 +9,12 @@ sniffInvaders is an original fixed-screen arcade shooter for the web and Android
 | Modern · [Stereo preview](previews/Modern.wav) | Retro · [Arcade preview](previews/Retro.wav) |
 | --- | --- |
 | ![Modern game on the Android TV emulator with a sample leader](android-release/Modern.png) | ![Retro game on the Android TV emulator with a sample leader](android-release/Retro.png) |
+
+## Install on Android TV
+
+The signed [v1.2.1 release](https://github.com/daveManDaveDude/sniffInvaders/releases/tag/v1.2.1) supports **Android TV 12 or newer**. Download the APK above, copy it to your TV and open it with a file manager that supports APK installation. Choose **Install** for a new installation or **Update** to keep your personal best and settings.
+
+[Step-by-step installation guide](android-release/INSTALL.md#install-from-the-release) · [SHA-256 checksum](https://github.com/daveManDaveDude/sniffInvaders/releases/download/v1.2.1/sniffInvaders-TV.apk.sha256)
 
 ## Play
 

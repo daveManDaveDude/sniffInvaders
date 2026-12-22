@@ -1,8 +1,23 @@
 # sniffInvaders for Sony BRAVIA
 
-**Version 1.2.1** · Android TV 12 or newer · [Build and test guide](../android/BUILD.md)
+**[Download sniffInvaders-TV.apk](https://github.com/daveManDaveDude/sniffInvaders/releases/download/v1.2.1/sniffInvaders-TV.apk)** · [Release v1.2.1](https://github.com/daveManDaveDude/sniffInvaders/releases/tag/v1.2.1) · [SHA-256 checksum](https://github.com/daveManDaveDude/sniffInvaders/releases/download/v1.2.1/sniffInvaders-TV.apk.sha256)
 
-Open **Apps** on your TV and choose **sniffInvaders**. The tile shows a pink, purple and green trio above the title. The app runs offline, with the artwork and sound effects stored on the TV.
+## Install from the release
+
+You need **Android TV 12 or newer**. The signed APK includes the game, graphics and sound effects. Only the online leaderboard needs an internet connection.
+
+1. Download **sniffInvaders-TV.apk** from the link above. If you use the release page, find it under **Assets**. The source archives are for developers.
+2. Transfer the APK to your TV, for example by copying it to a USB drive and plugging the drive into the TV.
+3. Open the APK in a TV file manager that supports app installation. Choose **Install** for a new game or **Update** if you already have sniffInvaders. Keep the existing app installed to preserve your personal best and settings.
+4. Open **Apps** and choose **sniffInvaders**. The tile shows a pink, purple and green trio above the title.
+
+If you already have Android Platform Tools and one authorised TV connected by ADB, you can install or update directly from the download folder.
+
+```sh
+adb install -r sniffInvaders-TV.apk
+```
+
+To check a download on Windows, run `Get-FileHash .\sniffInvaders-TV.apk -Algorithm SHA256` in PowerShell from the download folder. Compare the result with the checksum on the release page.
 
 ## Sony remote
 
@@ -39,9 +54,9 @@ Posting makes your chosen name, score and date public. Ties go to the earlier en
 
 [Modern with a sample leader](Modern.png) · [Retro with a sample leader](Retro.png) · [Fire mode on the pause screen](Auto-fire.png)
 
-## Installing an official build from Windows
+## Install with the repository scripts on Windows
 
-The signed release build writes `sniffInvaders-TV.apk` and `sniffInvaders-TV.apk.sha256` in this folder. Both are local build outputs. The installer expects the original signing identity.
+For the [Windows build environment](../android/BUILD.md), put both release files in the repository’s `android-release` folder. Keep the original filenames `sniffInvaders-TV.apk` and `sniffInvaders-TV.apk.sha256`. The installer checks these against the signing identity and version expected by the checkout.
 
 Exit sniffInvaders before updating. The supplied installer checks the model, TV support, Android API level, signature and APK hash. It verifies the installed file and TV launcher entry without opening the app. Run from the project folder with an already authorised ADB connection and the exact model from the TV's About screen.
 
