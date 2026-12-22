@@ -1,0 +1,7 @@
+{
+  "name": "sniffinvaders",
+  "private": true,
+  "type": "module",
+  "version": "1.2.1",
+  "scripts": { "check": "node --check dist/client/main.js && node --check dist/client/scores.js && node --check dist/client/audio.js && node --check dist/client/renderer.js && node --check dist/client/game.js && node --check dist/server/index.js && node prepare.mjs" }
+}

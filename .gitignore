@@ -1,0 +1,40 @@
+# Generated output and local dependencies
+/build/
+node_modules/
+*.apk
+*.apk.sha256
+*.aab
+*.idsig
+*.tar
+*.log
+*.class
+*.dex
+
+# The Sites checkout and deployment metadata stay local. Its JS, SQL
+# and client assets are ordinary files in the public repository.
+/site/.git
+/site/.openai/
+/site/dist/.openai/
+.wrangler/
+*.sqlite
+*.sqlite-*
+
+# Credentials and machine-specific configuration
+.env
+.env.*
+.dev.vars*
+local.properties
+key.properties
+*.pem
+*.key
+*.pfx
+*.dpapi
+*.p12
+*.jks
+*.keystore
+.idea/
+.vscode/
+.codex/
+.agents/
+.DS_Store
+Thumbs.db

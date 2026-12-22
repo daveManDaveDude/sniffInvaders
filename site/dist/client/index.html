@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#04061a">
+  <meta name="description" content="Pilot a starfighter through waves of alien ships. Break through the formation, dodge plasma fire and protect your outpost in Modern or Retro mode.">
+  <title>sniffInvaders</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="preload" href="assets/Oxanium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header>
+    <img class="logo" src="assets/logo.png" alt="sniffInvaders" draggable="false">
+    <div class="stats">
+      <div><span>Score</span><strong id="score">000000</strong></div>
+      <div class="best">
+        <button id="hall" aria-label="High scores" aria-describedby="leaderName best" aria-haspopup="dialog" title="High scores (S)">
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6c0 5-3 7-6 7s-6-2-6-7zM6 5H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5m-5 4v5m-4 0h8"/></svg><i>High scores</i></span>
+          <bdi id="leaderName"></bdi>
+          <strong id="best">000000</strong>
+        </button>
+      </div>
+      <div><span>Wave</span><strong id="wave">01</strong></div>
+    </div>
+    <div class="tools">
+      <div role="group" aria-label="Graphics and sound" class="modes">
+        <button id="modern" aria-pressed="true" title="Modern graphics and stereo sound (G)">
+          <svg viewBox="0 0 24 24"><path d="M10 3c.8 6 2.6 8 8 9-5.4 1.1-7.2 3-8 9-1-6-2.8-7.9-8-9 5.2-1 7-3 8-9zM19 2v6m-3-3h6m-2 11v4m-2-2h4"/></svg>Modern
+        </button>
+        <button id="retro" aria-pressed="false" title="Retro graphics and arcade sound (G)">
+          <svg viewBox="0 0 24 24" class="solid"><path fill-rule="evenodd" d="M4 3h3v3H4zm13 0h3v3h-3zM7 6h10v2h4v3h2v7h-3v-3h-2v3H6v-3H4v3H1v-7h2V8h4zm0 5v3h3v-3zm7 0v3h3v-3zM4 18h3v3H4zm13 0h3v3h-3z"/></svg>Retro
+        </button>
+      </div>
+      <button id="sound" class="square" aria-label="Mute sound" title="Mute sound (M)">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg>
+      </button>
+      <button id="full" class="square" aria-label="Full screen" title="Full screen (F)">
+        <svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="off" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="field" aria-label="Arcade playfield">
+    <canvas aria-label="sniffInvaders. Move with Left and Right, hold Space to shoot, or use the on-screen controls."></canvas>
+    <div class="launch" id="launch">
+      <button id="start" class="primary"><svg viewBox="0 0 24 24" class="solid"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/></svg>Start game</button>
+    </div>
+    <div id="message" role="status" hidden></div>
+    <div id="shade" hidden>
+      <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading">
+        <h1 id="heading">Paused</h1>
+        <div id="results" hidden></div>
+        <div id="guide" hidden>
+          <div class="roster" id="roster"></div>
+          <p>Clear the formation before it reaches your ship. The fewer aliens left, the faster they march.</p>
+          <p>Hold fire to shoot one bolt at a time, or drag on the field to steer and fire. Both sides can chip away at shields. Hit the gold ship to repair one.</p>
+          <p>Every 2,000 points earns an extra life, up to five.</p>
+          <p>Open the trophy or press S for the online top ten. At game over, qualifying players can post a nickname or skip.</p>
+          <div class="keyguide"><span><kbd>←</kbd><kbd>→</kbd> Move</span><span><kbd>Space</kbd> Fire</span><span><kbd>P</kbd> Pause</span><span><kbd>G</kbd> Style &amp; sound</span></div>
+        </div>
+        <button id="confirm" class="primary">Resume</button>
+        <button id="showScores" class="secondary">High scores</button>
+        <button id="again" class="secondary">Restart</button>
+        <button id="home" class="secondary">Main screen</button>
+      </section>
+    </div>
+    <button id="pause" class="square" aria-label="Pause game" title="Pause game (P)" hidden>
+      <svg viewBox="0 0 24 24" class="solid"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+    </button>
+  </main>
+  <dialog id="scores" aria-labelledby="scoreHeading">
+    <div class="boardTop">
+      <div><div class="overline">Online &nbsp; / &nbsp; Top 10</div><h1 id="scoreHeading">High scores</h1></div>
+      <button id="dismiss" class="square" aria-label="Close high scores"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <form id="entry" hidden>
+      <strong id="entryScore"></strong>
+      <label for="nickname">Your name</label>
+      <input id="nickname" placeholder="Enter a nickname" maxlength="16" spellcheck="false" autocomplete="off" required aria-describedby="notice">
+      <p id="notice">Posting shares your name, score and date publicly.</p>
+      <div class="boardActions">
+        <button type="button" id="skip" class="secondary">Not now</button>
+        <button id="submitScore" class="primary">Post score</button>
+      </div>
+    </form>
+    <section id="standings">
+      <p class="personal">Best on this device <strong id="localBest"></strong></p>
+      <table aria-label="Online top ten"><thead><tr><th>Rank</th><th>Player</th><th>Date</th><th>Score</th></tr></thead><tbody id="leaders"></tbody></table>
+      <p id="emptyScores" hidden>No scores yet. Play a game to set the first record.</p>
+      <div class="boardActions">
+        <button id="refreshScores" class="secondary">Refresh</button>
+        <button id="removeScore" class="secondary" hidden>Remove mine</button>
+        <button id="enterScore" class="primary" hidden>Post score</button>
+      </div>
+    </section>
+    <div id="scoreStatus" role="status" aria-live="polite"></div>
+  </dialog>
+  <footer>
+    <div class="stock"><span>Lives</span><div id="lives" aria-label="3 lives"></div></div>
+    <div class="controls">
+      <span><kbd>←</kbd><kbd>→</kbd> Move</span>
+      <span><kbd>Space</kbd> Fire</span>
+      <span><kbd>P</kbd> Pause</span>
+    </div>
+    <div class="touch">
+      <button id="left" aria-label="Move left">◀</button>
+      <button id="right" aria-label="Move right">▶</button>
+      <button id="fire">Fire</button>
+    </div>
+    <button id="help" aria-label="How to play" title="How to play (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9a2.6 2.6 0 0 1 5.1.5c0 2-2.6 2.3-2.6 4m0 3h.01"/></svg><span>How to play</span></button>
+  </footer>
+  <noscript>Turn on JavaScript to play sniffInvaders.</noscript>
+</body>
+</html>

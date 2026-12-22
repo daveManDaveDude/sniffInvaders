@@ -1,0 +1,17 @@
+{
+  "name": "sniffinvaders",
+  "version": "1.2.1",
+  "private": true,
+  "description": "An arcade shooter for the browser and Android TV with a shared online top ten.",
+  "repository": "github:daveManDaveDude/sniffInvaders",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node tools/local-server.mjs",
+    "test": "node tools/check-site.mjs && node --test tests/game.test.mjs tests/audio.test.mjs tests/scores.test.mjs",
+    "sounds": "node tools/sounds.cjs --preview",
+    "generate": "node tools/art.cjs && node tools/sounds.cjs",
+    "android": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File android/build.ps1",
+    "emulator": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File android/test-emulator.ps1"
+  },
+  "devDependencies": { "sharp": "0.35.5" }
+}
