@@ -1,6 +1,6 @@
 # Build sniffInvaders for Android TV
 
-The TV edition is a native Java app for Android TV 12 and newer. It draws with Canvas, plays effects with SoundPool and stores personal bests and preferences in SharedPreferences. Only the online top ten needs internet access. See the [remote guide](../android-release/INSTALL.md) for controls.
+The TV edition is a native Java app for Android TV 12 and newer. It draws with Canvas, plays effects with SoundPool and stores personal bests and preferences in SharedPreferences. Only the online top ten needs internet access. See the [TV guide](../android-release/INSTALL.md) for pairing and controls.
 
 ## Windows toolchain
 
@@ -31,9 +31,17 @@ For the first build of an independent installation, `npm.cmd run android -- -Ini
 
 Updates to an installed game require its existing package ID and signing key. Increase the version code and name in [AndroidManifest.xml](AndroidManifest.xml) before releasing an update. The [TV installer](install.ps1) checks the official certificate, model, API level and APK checksum. An independent signing identity cannot update the official installation.
 
+## Controller input
+
+[Gamepad.java](src/Gamepad.java) reads Android key and motion events. [PadState.java](src/PadState.java) combines buttons, hat axes, sticks and analogue triggers. [GameView.java](src/GameView.java) chooses manual fire for a controller start and auto-fire for a remote start. The TV handles Bluetooth pairing.
+
+The browser loads [gamepad.js](../site/dist/client/gamepad.js) before [main.js](../site/dist/client/main.js). It reads the standard Gamepad API mapping while the page has focus. To reuse the adapters, see the [Android and browser examples](https://github.com/daveManDaveDude/amazingSniffioSisters/blob/main/GAMEPAD-KIT.md).
+
 ## Android TV emulator
 
 With the signed APK ready, run `npm.cmd run emulator`. The script starts an isolated Android TV 12 device on port 5586, exercises the remote, checks audio decoding, compares the saved personal best after a cold start and stops the emulator. Screenshots are written to `build/tv-*.png`. Audio output is disabled.
+
+The [emulator script](test-emulator.ps1) also sends gamepad events for starting, steering, firing with R2, pausing, changing fire mode and returning with Circle. Check `tv-controller.png`, `tv-controller-paused.png` and `tv-controller-auto.png` under `build/`. For a physical check, hold a direction and R2 together, disconnect the pad, then reconnect and resume with Options. Check that the fighter stops when both controls are released.
 
 To test an upgrade, place the verified previous `sniffInvaders-TV-1.2.0.apk` under `build/` and run `npm.cmd run emulator -- -TestUpgrade`. This optional test checks the previous file’s digest and uses a fresh emulator. It compares the personal best in the high score table so a change in the online lead does not affect the result.
 

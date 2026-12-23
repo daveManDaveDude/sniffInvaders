@@ -50,6 +50,8 @@ try {
     if ((& $adb -s $device shell pm has-feature android.software.leanback) -ne 'true') { throw 'Missing TV launcher support.' }
     Write-Host "Confirmed $model on API $sdk."
     $before = Get-InstalledRelease
+    $awake = & $adb -s $device shell dumpsys power | Select-String '^\s*mWakefulness=Awake\b'
+    if (!$awake) { Write-Host "Skipped $model. TV is asleep or power unknown."; return }
     if (!$before) {
         Write-Host "Installing sniffInvaders $name"
         & $adb -s $device install $apk

@@ -22,6 +22,7 @@ import java.util.BitSet;
 import java.util.Random;
 import static java.lang.Math.*;
 import static uk.co.davemandave.sniffinvaders.tv.Game.State.*;
+import static uk.co.davemandave.controls.PadState.*;
 
 final class GameView extends View implements Game.Effects {
     private static final int ICE=0xff47fae9, WHITE=0xfff1f6ff, GOLD=0xffffcd64, LABEL=0xffbdc7e2;
@@ -53,7 +54,8 @@ final class GameView extends View implements Game.Effects {
     private float holderSize,holderWidth,pointsWidth,pointsSize;
     private boolean stacked;
     private boolean pixel,audible,paused,left,right,tap,running;
-    int analog;
+    private int analog;
+    boolean padMode;
     private int nudge,nudgeTime;
     private long lastNanos;
     private float elapsed,carry,shake;
@@ -119,6 +121,48 @@ final class GameView extends View implements Game.Effects {
         lastNanos=0;
         invalidate();
     }
+    void useRemote() {
+        padMode=false;
+        clearKeys();
+        invalidate();
+    }
+    boolean padInput(int before,int now) {
+        int pressed=now&~before;
+        if(!padMode) {
+            if(pressed==0) return true;
+            clearKeys();
+            padMode=true;
+            invalidate();
+        }
+        int shoot=CROSS|R1|R2;
+        if((now&shoot)==0) heldFire.clear(0);
+        int move=cardinal(directions(now,true));
+        int step=move==cardinal(directions(before,true))?0:move;
+        int dx=step==LEFT?-1:step==RIGHT?1:0;
+        int dy=step==UP?-1:step==DOWN?1:0;
+        if((pressed&CIRCLE)!=0) return back();
+        if((pressed&OPTIONS)!=0) {playPause();return true;}
+        if(scores.open()) {
+            if((pressed&CROSS)!=0) {scores.accept();cue("switch");}
+            else if(step!=0) scores.move(dx,dy);
+            return true;
+        }
+        if((pressed&SQUARE)!=0) graphics();
+        if((pressed&TRIANGLE)!=0) sound();
+        boolean title=game.state==READY || game.state==OVER;
+        if((pressed&L1)!=0 && (paused || title)) {clearKeys();scores.show();cue("switch");return true;}
+        if(paused || title) {
+            if((pressed&shoot)!=0) {
+                select();
+                if(title) {heldFire.set(0);tap=true;}
+            } else if(dx!=0) steer(dx,true,true);
+            return true;
+        }
+        int run=directions(now,false);
+        analog=(run&LEFT)!=0?-1:(run&RIGHT)!=0?1:0;
+        if((pressed&shoot)!=0) {heldFire.set(0);tap=true;}
+        return true;
+    }
     void steer(int dir, boolean down, boolean fresh) {
         if(scores.open()) {
             if(fresh) scores.move(dir,0);
@@ -160,6 +204,7 @@ final class GameView extends View implements Game.Effects {
             clearKeys();
             clearEffects();
             game.start();
+            if(padMode) game.autoFire=false;
         }
         lastNanos=0;
         invalidate();
@@ -383,6 +428,12 @@ final class GameView extends View implements Game.Effects {
         c.restore();
     }
     private void controls(Canvas c) {
+        if(padMode) {
+            boolean title=game.state==READY || game.state==OVER;
+            text(c,title?"Left / Right   ·   High scores":"Left stick or D-pad   ·   Move",746,1009,27,LABEL);
+            text(c,title?"Cross   ·   Start":game.autoFire?"Auto-fire on":"Cross or R2   ·   Fire",1195,1009,27,ICE);
+            return;
+        }
         if(game.state==READY || game.state==OVER) {
             arrow(c,627,998,-90); arrow(c,697,998,90);
             text(c,"High scores",843,1009,30,GOLD);
@@ -421,7 +472,7 @@ final class GameView extends View implements Game.Effects {
         box(c,0,0,388,80,radius,pixel?0xff70ffad:ICE);
         paint.setShader(null);
         box(c,-131,0,70,49,pixel?0:8,0xff081a2d);
-        text(c,"OK",-131,10,27,ICE);
+        text(c,padMode?"Cross":"OK",-131,10,padMode?19:27,ICE);
         text(c,title,46,13,36,0xff011829);
         for(int i=0;i<3;i++) {
             int color=(175-i*50)<<24|0x0044ffee;
@@ -479,9 +530,11 @@ final class GameView extends View implements Game.Effects {
         text(c,waveText,xWave,120,43,WHITE);
         box(c,named?762:852,92,2,53,0,0xff293655);
         box(c,named?1194:1104,92,2,53,0,0xff293655);
-        arrow(c,1420,90,0);
+        if(padMode) text(c,"Square",1416,99,21,LABEL);
+        else arrow(c,1420,90,0);
         text(c,pixel?"Retro":"Modern",1526,100,29,ICE);
-        arrow(c,1656,90,180);
+        if(padMode) text(c,"Triangle",1652,99,21,LABEL);
+        else arrow(c,1656,90,180);
         text(c,audible?"Sound on":"Sound off",1770,100,26,WHITE);
         box(c,960,1013,1920,136,0,0xff06091b);
         box(c,960,946,1920,2,0,0xff233350);
@@ -494,7 +547,8 @@ final class GameView extends View implements Game.Effects {
         }
         controls(c);
         boolean menu=paused || game.state==OVER;
-        label(c,"Back",menu?1583:1650,998);
+        if(padMode) text(c,game.state==READY||menu?"Circle":"Options",menu?1568:1640,1009,26,ICE);
+        else label(c,"Back",menu?1583:1650,998);
         text(c,game.state==READY?"Exit":menu?"Main screen":"Pause",menu?1740:1781,1009,26,LABEL);
         if(scores.open()) return;
         if(paused || game.state==OVER) {

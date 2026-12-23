@@ -4,6 +4,8 @@
 
 ## Install from the release
 
+The download above is **v1.2.1**. For the DualSense controls below, use the **1.3.0** build from [the current source](../android/BUILD.md#signed-builds). An update must have the same signing identity as the installed app.
+
 You need **Android TV 12 or newer**. The signed APK includes the game, graphics and sound effects. Only the online leaderboard needs an internet connection.
 
 1. Download **sniffInvaders-TV.apk** from the link above. If you use the release page, find it under **Assets**. The source archives are for developers.
@@ -19,9 +21,22 @@ adb install -r sniffInvaders-TV.apk
 
 To check a download on Windows, run `Get-FileHash .\sniffInvaders-TV.apk -Algorithm SHA256` in PowerShell from the download folder. Compare the result with the checksum on the release page.
 
+## PS5 controller
+
+Pair the DualSense directly with the TV. The game reads controls locally. No extra app, account or debugging connection is needed to play.
+
+1. Update the controller on the PS5. Keep the existing PS5 pairing and choose a **free slot** for the TV. If the PS5 is the only pairing, it normally uses slot 1.
+2. On the TV, open **Settings → Remotes & accessories → Pair accessory**. Unplug the controller. If the lights are on, hold PS until they go out.
+3. If slot 2 is free, hold Circle, then hold PS as well for **over five seconds**. When the lights flash twice, release the buttons and confirm only that controller on the TV.
+4. To switch later, turn on the destination device and hold **Circle + PS** for the TV in slot 2 or **Triangle + PS** for the PS5 in slot 1. Release at the blink after **about three seconds**. If your slots differ, use [Sony’s button chart](https://www.playstation.com/en-gb/support/hardware/pair-dualsense-controller-bluetooth/).
+
+[Printable pairing and controls guide for all three games](https://github.com/daveManDaveDude/amazingSniffioSisters/blob/main/output/pdf/DualSense-on-BRAVIA.pdf)
+
+Use the left stick or D-pad to steer. Start with Cross for manual fire. Hold Cross, R1 or R2 to keep shooting. Square changes graphics, Triangle toggles sound and Options pauses or resumes. Circle goes back. On TV, use Left or Right while paused to change fire mode. L1 opens the scores from the title or pause screen. The game pauses if the active controller disconnects. Centre the stick, reconnect and press Options to resume. You can also use the remote to resume with OK.
+
 ## Sony remote
 
-Press **OK** to start. **Auto-fire is on** for every new game. Steer with Left and Right. Shots stop behind shields and start again when the cannon has a clear line of fire.
+Press **OK** to start. **Auto-fire is on** for games started with the remote. Steer with Left and Right. Shots stop behind shields and start again when the cannon has a clear line of fire.
 
 | Button | What happens |
 | --- | --- |
@@ -56,7 +71,7 @@ Posting makes your chosen name, score and date public. Ties go to the earlier en
 
 ## Install with the repository scripts on Windows
 
-For the [Windows build environment](../android/BUILD.md), put both release files in the repository’s `android-release` folder. Keep the original filenames `sniffInvaders-TV.apk` and `sniffInvaders-TV.apk.sha256`. The installer checks these against the signing identity and version expected by the checkout.
+For the [Windows build environment](../android/BUILD.md), put both release files in the repository’s `android-release` folder. Keep the original filenames `sniffInvaders-TV.apk` and `sniffInvaders-TV.apk.sha256`. The installer checks the signing identity and version against the checkout. Use the [v1.2.1 checkout](https://github.com/daveManDaveDude/sniffInvaders/tree/v1.2.1) for the download above. The installer on `main` expects 1.3.0 and skips TVs that are asleep or whose power state is unknown.
 
 Exit sniffInvaders before updating. The supplied installer checks the model, TV support, Android API level, signature and APK hash. It verifies the installed file and TV launcher entry without opening the app. Run from the project folder with an already authorised ADB connection and the exact model from the TV's About screen.
 

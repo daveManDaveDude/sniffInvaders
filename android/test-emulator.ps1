@@ -163,7 +163,28 @@ try {
     Send-TVKeys @(19,20)
     Start-Sleep -Seconds 1
     Test-Game
-    Write-Host 'Remote, audio decode and high score checks passed. Compare build/tv-*.png for graphics and controls.'
+    Write-Host 'Remote, audio decode and high score checks passed.'
+    # The emulator uses the gamepad input source. Do not submit any scores.
+    & $adb -s $serial shell input gamepad keyevent 96
+    Assert-ToolSuccess 'Cross to launch'
+    Start-Sleep -Milliseconds 600
+    & $adb -s $serial shell input gamepad keyevent --longpress 22
+    & $adb -s $serial shell input gamepad keyevent 105
+    Assert-ToolSuccess 'R2 to shoot'
+    Save-GameScreen 'controller'
+    & $adb -s $serial shell input gamepad keyevent 108
+    Start-Sleep -Milliseconds 300
+    Save-GameScreen 'controller-paused'
+    & $adb -s $serial shell input gamepad keyevent 21
+    & $adb -s $serial shell input gamepad keyevent 108
+    Start-Sleep -Milliseconds 350
+    Save-GameScreen 'controller-auto'
+    & $adb -s $serial shell input gamepad keyevent 97
+    Start-Sleep -Milliseconds 250
+    & $adb -s $serial shell input gamepad keyevent 97
+    Assert-ToolSuccess 'Circle to return'
+    Start-Sleep -Milliseconds 350
+    Test-Game
     if ($TestScores) {
         $api = 'http://127.0.0.1:4763/api/scores'
         $before = (Invoke-RestMethod -Uri $api).scores

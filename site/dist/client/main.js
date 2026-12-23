@@ -239,38 +239,49 @@ for(const [el,action] of [[canvas,'aim'],[$('left'),'left'],[$('right'),'right']
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 canvas.addEventListener('pointermove',e=>{if(pointers.get(e.pointerId)==='aim')aim(e);});
-let previous=[], gamepadAllowed=true;
-function controller() {
-  if(!gamepadAllowed) return;
-  let pad;
-  try { pad=Array.from(navigator.getGamepads?.() ?? []).find(Boolean); }
-  catch { gamepadAllowed=false;padDir=0;padFire=false;return; }
-  if(!pad) { previous=[];padDir=0;padFire=false;return; }
-  const keys=pad.buttons.map(b=>b.pressed);
-  const pressed=i=>keys[i]&&!previous[i];
-  if (board.open) {
-    if (pressed(1)||pressed(9)) board.close();
-    else if (pressed(0)) document.activeElement?.click();
-    else if (pressed(12)||pressed(13)) board.move(pressed(12)?-1:1);
-    padDir=0; padFire=false; previous=keys;
+const P=GamepadInput;
+const controller=new P((before,now)=>{
+  const pressed=now&~before;
+  if(pressed) unlock();
+  const direction=P.cardinal(P.directions(now));
+  const step=direction===P.cardinal(P.directions(before))?0:direction;
+  const delta=step&(P.LEFT|P.UP)?-1:step?1:0;
+  const ok=pressed&P.CROSS, close=pressed&(P.CIRCLE|P.OPTIONS);
+  padDir=0;
+  padFire=false;
+  if(board.open) {
+    if(close) board.close();
+    else if(ok) document.activeElement?.click();
+    else if(delta) board.move(delta);
     return;
   }
-  if (pressed(5) && modal!=='guide') openScores();
-  if (pressed(0)) {
-    unlock();
-    if(modal) document.activeElement.click();
-    else if(game.state==='ready') start();
+  if(close) {
+    if(modal==='paused' && (pressed&P.CIRCLE)) home();
+    else pause();
+    return;
   }
-  if(pressed(9)||pressed(1))pause();
-  if(!modal && pressed(2)) { graphics(!pixel);audio.play('switch'); }
-  if(modal && (pressed(12)||pressed(13))) {
-    const opts=[...$('dialog').querySelectorAll('button:not([hidden])')];
-    opts[(opts.indexOf(document.activeElement)+(pressed(12)?-1:1)+opts.length)%opts.length].focus();
+  if(pressed&P.L1 && modal!=='guide') {openScores();return;}
+  if(modal) {
+    if(ok) document.activeElement?.click();
+    else if(delta) {
+      const opts=[...$('dialog').querySelectorAll('button:not([hidden])')];
+      opts[(opts.indexOf(document.activeElement)+delta+opts.length)%opts.length].focus();
+    }
+    return;
   }
-  padDir = (keys[14] || pad.axes[0]<-.3) ? -1 : (keys[15] || pad.axes[0]>.3) ? 1 : 0;
-  padFire=keys[0]||keys[7];
-  previous=keys;
-}
+  if(pressed&P.SQUARE) {graphics(!pixel);audio.play('switch');}
+  if(pressed&P.TRIANGLE) toggleSound();
+  if(pressed&P.CREATE) {show('guide');return;}
+  const fire=P.CROSS|P.R1|P.R2;
+  if(game.state==='ready') {
+    if(pressed&fire) start();
+    else if(step&(P.LEFT|P.RIGHT)) {openScores();return;}
+  }
+  const run=P.directions(now,false);
+  padDir=run&P.LEFT?-1:run&P.RIGHT?1:0;
+  padFire=!!(now&fire);
+  if(pressed&fire) tap=true;
+},blur);
 function tick(){
   const actions=Array.from(pointers.values());
   const left=held.has('ArrowLeft')||held.has('KeyA')||actions.includes('left');
@@ -285,7 +296,7 @@ let before=performance.now(), carry=0;
 function loop(now) {
   const dt=Math.max(0,Math.min(6,(now-before)*.06));
   before=now;
-  controller();
+  controller.poll();
   if (!modal && !board.open) {
     carry+=dt;
     while(carry>=1) {tick();carry--;}
